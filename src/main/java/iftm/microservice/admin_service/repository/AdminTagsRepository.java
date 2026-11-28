@@ -15,7 +15,7 @@ public interface AdminTagsRepository extends JpaRepository<AdminTags, Long>{
     Optional<AdminTags> findByTagUuid(String tagUuid);
     boolean existsByTagUuid(String tagUuid);
 
-    boolean existsByNameAndCategoria(String name, String categoria);
+    boolean existsByNomeAndCategoria(String nome, String categoria);
 
     List<AdminTags> findByStatusAndCategoria(StatusTag status, String categoria);
     

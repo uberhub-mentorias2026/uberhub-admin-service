@@ -30,7 +30,7 @@
     <properties>
         <java.version>21</java.version>
     </properties>
-    
+
     <dependencies>
         <!-- JPA -->
         <dependency>
@@ -38,13 +38,23 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!--Dependencias do Firebase Admin SDK-->
+        <!--Dependencias
+        do Firebase Admin SDK-->
         <dependency>
             <groupId>com.google.firebase</groupId>
-           <artifactId>firebase-admin</artifactId>
-           <version>9.12.0</version>
+            <artifactId>firebase-admin</artifactId>
+            <version>9.12.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-xml</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>tools.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-xml</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
-        
         <!-- WEB (Corrigido para a dependência padrão do Spring Boot) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -108,7 +118,7 @@
                     </excludes>
                 </configuration>
             </plugin>
-            
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

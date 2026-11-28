@@ -30,7 +30,7 @@ public class AdminMentorTagsDTO {
             ? adminMentorTags.getMentor().getUsuario().getNome()
             : null;
         
-        this.tag = adminMentorTags.getTag().getName();
+        this.tag = adminMentorTags.getTag().getNome();
     
     }
 }

@@ -36,7 +36,7 @@ public class AdminTagsService {
 
     @Transactional
     public AdminTagsDTO criar(AdminTagsDTO dto) {
-        if (adminTagsRepository.existsByNameAndCategoria(dto.getNome(), dto.getCategoria())) {
+        if (adminTagsRepository.existsByNomeAndCategoria(dto.getNome(), dto.getCategoria())) {
             throw new IllegalArgumentException("Tag já existente.");
         }
 
