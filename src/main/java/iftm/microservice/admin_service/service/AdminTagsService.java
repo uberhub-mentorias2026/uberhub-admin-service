@@ -19,7 +19,7 @@ public class AdminTagsService {
     private final AdminTagsRepository adminTagsRepository;
 
     @Transactional(readOnly = true)
-    public List<AdminTagsDTO> listarTags() {
+    public List<AdminTagsDTO> listarTodas() {
         return adminTagsRepository.findAll()
             .stream()
             .map(AdminTagsDTO::new)
