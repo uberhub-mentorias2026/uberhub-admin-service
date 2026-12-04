@@ -1,0 +1,7 @@
+target/
+.git/
+.vscode/
+.idea/
+*.md
+dump.sql
+docker-compose.yml

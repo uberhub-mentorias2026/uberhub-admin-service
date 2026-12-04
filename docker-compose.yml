@@ -1,0 +1,60 @@
+# Uberhub Admin Service - MySQL + API Spring Boot
+# Subir:   docker compose up -d --build
+# Logs:    docker compose logs -f admin-service
+# Parar:   docker compose down        (mantém os dados)
+# Resetar: docker compose down -v     (apaga o banco e recarrega o dump.sql)
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: uberhub-admin-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password_segura}
+      TZ: UTC
+    ports:
+      # Mesma porta 3307 que o application.properties usa quando você roda fora do Docker
+      - "${MYSQL_HOST_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # O dump.sql (CREATE DATABASE ADMIN_DB + tabelas + dados) roda SÓ na primeira
+      # inicialização, quando o volume ainda está vazio.
+      - ./dump.sql:/docker-entrypoint-initdb.d/01-dump.sql:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s   # o init do dump leva alguns segundos
+    networks:
+      - uberhub-net
+
+  admin-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: uberhub-admin-service
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy   # só sobe a API quando o MySQL estiver pronto
+    environment:
+      # Sobrescrevem o application.properties (relaxed binding do Spring Boot).
+      # Dentro da rede do Docker o host é o nome do serviço ("mysql") e a porta é a interna (3306).
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-ADMIN_DB}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password_segura}
+    ports:
+      - "${APP_PORT:-8085}:8085"
+    networks:
+      - uberhub-net
+
+volumes:
+  mysql_data:
+
+networks:
+  uberhub-net:
+    driver: bridge
