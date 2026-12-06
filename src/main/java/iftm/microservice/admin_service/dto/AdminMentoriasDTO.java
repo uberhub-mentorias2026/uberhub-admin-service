@@ -30,7 +30,6 @@ public class AdminMentoriasDTO {
   
     private Long mentoradoId;
     private Long mentorId;
-    private Long voucherId;
 
     private MentoriaStatus status;
 

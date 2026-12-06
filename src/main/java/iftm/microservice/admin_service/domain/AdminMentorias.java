@@ -58,9 +58,6 @@ public class AdminMentorias {
     @JoinColumn(name = "MENTOR_ID", foreignKey = @ForeignKey(name = "FK_ADMIN_MENTORIAS_MENTOR"))
     private AdminMentores mentor;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "VOUCHER_ID", foreignKey = @ForeignKey(name = "FK_ADMIN_MENTORIAS_VOUCHER"))
-    private AdminVoucher voucher;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "STATUS", nullable = false, length = 20)

@@ -384,7 +384,6 @@
             'admin_eventos_processados'
         );
 
--- Inserts
 -- 1. Criação de Usuários (1 Admin, 1 Mentor e 1 Mentorado)
 INSERT INTO ADMIN_USUARIOS (USUARIO_UUID, NOME, EMAIL, PERFIL, STATUS_ACESSO) VALUES
 ('b3f1c1a0-e345-4b11-9a73-5f04a6b2c890', 'Admin da Silva', 'admin@plataforma.com', 'ADMIN', 'ATIVO'),
@@ -392,7 +391,6 @@ INSERT INTO ADMIN_USUARIOS (USUARIO_UUID, NOME, EMAIL, PERFIL, STATUS_ACESSO) VA
 ('a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', 'Maria Mentorada', 'maria.dev@empresa.com', 'MENTORADO', 'ATIVO');
 
 -- Solicitação e aprovação administrativa da Maria.
--- ADMIN_VOUCHERS preserva o histórico; ADMIN_USUARIOS mantém somente o estado atual.
 INSERT INTO ADMIN_VOUCHERS (
     MENTORADO_ID,
     STATUS,
@@ -428,57 +426,46 @@ WHERE MENTORADO.EMAIL = 'maria.dev@empresa.com'
 
 -- 2. Perfil do Mentor (Vinculado ao ID 2 gerado acima)
 INSERT INTO ADMIN_MENTORES (MENTOR_UUID, USUARIO_ID, BIOGRAFIA, STATUS_APROVACAO, VALOR_HORA) VALUES
-('m-f8d9b231-1e9a-4c22-b2a1-8d76e4c5', 2, 'Tech Lead com 15 anos de experiência em arquitetura de microsserviços.', 'APROVADO', 180.00);
-
+('c4e8a120-9b3d-4f11-8a2e-7d6c5b4a3f10', 2, 'Tech Lead com 15 anos de experiência em arquitetura de microsserviços.', 'APROVADO', 180.00);
 
 -- 3. Criação de Tags de Especialidade
 INSERT INTO ADMIN_TAGS (TAG_UUID, NOME, CATEGORIA, STATUS) VALUES
-('t-00000001-e345-4b11-9a73-5f04a6b2', 'Arquitetura de Software', 'Hard Skill', 'ATIVA'),
-('t-00000002-e345-4b11-9a73-5f04a6b2', 'Liderança Técnica', 'Soft Skill', 'ATIVA');
-
+('11111111-e345-4b11-9a73-5f04a6b20001', 'Arquitetura de Software', 'Hard Skill', 'ATIVA'),
+('22222222-e345-4b11-9a73-5f04a6b20002', 'Liderança Técnica', 'Soft Skill', 'ATIVA');
 
 -- 4. Vinculando o Mentor às Tags (Mentor 1, Tags 1 e 2)
 INSERT INTO ADMIN_MENTOR_TAGS (MENTOR_ID, TAG_ID) VALUES
 (1, 1),
 (1, 2);
 
-
-
 -- 6. Criação de uma Mentoria Concluída
 INSERT INTO ADMIN_MENTORIAS (MENTORIA_UUID, MENTORADO_UUID, MENTOR_UUID, MENTORADO_ID, MENTOR_ID, STATUS, DATA_CRIACAO_ORIGEM, DATA_AGENDADA) VALUES
-('mt-11223344-5566-7788-99aa-bbccdd', 'a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', 'm-f8d9b231-1e9a-4c22-b2a1-8d76e4c5', 3, 1, 'CONCLUIDA', '2026-11-01 10:00:00', '2026-11-10 14:00:00');
+('11223344-5566-4788-99aa-bbccddeeff00', 'a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', 'c4e8a120-9b3d-4f11-8a2e-7d6c5b4a3f10', 3, 1, 'CONCLUIDA', '2026-11-01 10:00:00', '2026-11-10 14:00:00');
 
-
--- 8. Solicitação de Troca de Mentor (Rejeitada/Pendente de exemplo)
+-- 8. Solicitação de Troca de Mentor
 INSERT INTO ADMIN_SOLICITACOES_TROCA (SOLICITACAO_UUID, MENTORIA_ID, SOLICITANTE_UUID, SOLICITANTE_ID, JUSTIFICATIVA, STATUS_ADMIN, CRIADA_EM_ORIGEM) VALUES
-('sol-12345678-abcd-1234-abcd-123456', 1, 'a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', 3, 'Gostaria de um mentor focado em front-end.', 'PENDENTE', '2026-11-02 09:00:00');
+('12345678-abcd-4234-abcd-1234567890ab', 1, 'a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', 3, 'Gostaria de um mentor focado em front-end.', 'PENDENTE', '2026-11-02 09:00:00');
 
-
--- 9. Registro da Sessão em Si (Aconteceu e ambos compareceram)
+-- 9. Registro da Sessão em Si
 INSERT INTO ADMIN_SESSOES (SESSAO_UUID, MENTORIA_ID, DATA_AGENDADA, STATUS, MENTOR_COMPARECEU, MENTORADO_COMPARECEU, DATA_CONCLUSAO) VALUES
-('ses-aabbccdd-eeff-0011-2233-445566', 1, '2026-11-10 14:00:00', 'CONCLUIDA', TRUE, TRUE, '2026-11-10 15:00:00');
-
+('aabbccdd-eeff-4011-8233-445566778899', 1, '2026-11-10 14:00:00', 'CONCLUIDA', TRUE, TRUE, '2026-11-10 15:00:00');
 
 -- 10. Feedback do Mentorado sobre o Mentor
 INSERT INTO ADMIN_FEEDBACKS_MENTORADO (FEEDBACK_UUID, MENTORIA_ID, MENTOR_UUID, NOTA, SCORE_ESPECIALIDADE, COMENTARIO, ENVIADO_EM) VALUES
-('fbm-11111111-2222-3333-4444-555555', 1, 'm-f8d9b231-1e9a-4c22-b2a1-8d76e4c5', 10, 9, 'Mentor excelente! Esclareceu todas as dúvidas de microsserviços.', '2026-11-11 10:00:00');
-
+('11111111-2222-4333-8444-555555666677', 1, 'c4e8a120-9b3d-4f11-8a2e-7d6c5b4a3f10', 10, 9, 'Mentor excelente! Esclareceu todas as dúvidas de microsserviços.', '2026-11-11 10:00:00');
 
 -- 11. Feedback do Mentor sobre o Mentorado
 INSERT INTO ADMIN_FEEDBACKS_MENTOR (FEEDBACK_UUID, MENTORIA_ID, MENTORADO_UUID, TEVE_NO_SHOW, NIVEL_ENGAJAMENTO, ALERTA_COMPORTAMENTO, ENVIADO_EM) VALUES
-('fbt-99999999-8888-7777-6666-555555', 1, 'a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', FALSE, 9, NULL, '2026-11-10 15:30:00');
-
+('99999999-8888-4777-8666-555555444433', 1, 'a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', FALSE, 9, NULL, '2026-11-10 15:30:00');
 
 -- 12. Notificação disparada para o Mentorado
 INSERT INTO ADMIN_NOTIFICACOES (NOTIFICACAO_UUID, TIPO_NOTIFICACAO, USUARIO_DESTINO_UUID, USUARIO_ID, STATUS, DATA_ENVIO) VALUES
-('not-abababab-cdcd-efef-1212-343434', 'SESSAO_CONCLUIDA', 'a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', 3, 'ENVIADO', '2026-11-10 15:05:00');
-
+('abababab-cdcd-4fef-8121-343434565656', 'SESSAO_CONCLUIDA', 'a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', 3, 'ENVIADO', '2026-11-10 15:05:00');
 
 -- 13. Evento bruto na tabela de Analytics
 INSERT INTO ANALYTICS_EVENTOS (EVENTO_UUID, TIPO_EVENTO, AGREGADO_UUID, SERVICO_ORIGEM, DATA_HORA, DADOS) VALUES
-('evt-00001111-2222-3333-4444-555566', 'MentorshipCompleted', 'mt-11223344-5566-7788-99aa-bbccdd', 'MentorshipService', '2026-11-10 15:00:00', '{"mentorship_id": "mt-11223344-5566-7788-99aa-bbccdd", "duration_minutes": 60, "status": "COMPLETED"}');
-
+('00001111-2222-4333-8444-555566778899', 'MentorshipCompleted', '11223344-5566-4788-99aa-bbccddeeff00', 'MentorshipService', '2026-11-10 15:00:00', '{"mentorship_id": "11223344-5566-4788-99aa-bbccddeeff00", "duration_minutes": 60, "status": "COMPLETED"}');
 
 -- 14. Inbox de Eventos Processados (Deduplicação)
 INSERT INTO ADMIN_EVENTOS_PROCESSADOS (EVENTO_UUID, SERVICO_ORIGEM, TIPO_EVENTO, STATUS_PROCESSAMENTO, TENTATIVAS, PROCESSADO_EM) VALUES
-('evt-00001111-2222-3333-4444-555566', 'MentorshipService', 'MentorshipCompleted', 'PROCESSADO', 1, '2026-11-10 15:00:05');
+('00001111-2222-4333-8444-555566778899', 'MentorshipService', 'MentorshipCompleted', 'PROCESSADO', 1, '2026-11-10 15:00:05');
