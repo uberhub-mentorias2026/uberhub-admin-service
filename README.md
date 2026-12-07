@@ -27,7 +27,7 @@ Microsserviço de **administração** da plataforma **Uberhub** (plataforma de m
 | Tecnologia | Versão | Uso |
 |---|---|---|
 | Java | 21 | Linguagem |
-| Spring Boot | 4.1.2 | Framework base |
+| Spring Boot | 4.1.3 | Framework base |
 | Spring Web | — | API REST |
 | Spring Data JPA / Hibernate | — | Persistência (ORM) |
 | Spring Validation | — | Validação de DTOs (`@NotBlank`, `@Size`, `@NotNull`) |
@@ -159,7 +159,8 @@ erDiagram
     ADMIN_TAGS ||--o{ ADMIN_MENTOR_TAGS : classifica
     ADMIN_USUARIOS ||--o{ ADMIN_MENTORIAS : "mentorado"
     ADMIN_MENTORES ||--o{ ADMIN_MENTORIAS : "mentor"
-    ADMIN_VOUCHERS |o--o{ ADMIN_MENTORIAS : "usado em"
+    ADMIN_USUARIOS ||--o{ ADMIN_SOLICITACOES_VOUCHER : solicita
+    ADMIN_USUARIOS |o--o{ ADMIN_SOLICITACOES_VOUCHER : decide
     ADMIN_MENTORIAS ||--o{ ADMIN_SESSOES : contém
     ADMIN_MENTORIAS ||--o{ ADMIN_SOLICITACOES_TROCA : recebe
     ADMIN_USUARIOS |o--o{ ADMIN_SOLICITACOES_TROCA : solicita
@@ -197,9 +198,16 @@ erDiagram
         char MENTORIA_UUID UK
         bigint MENTORADO_ID FK
         bigint MENTOR_ID FK
-        bigint VOUCHER_ID FK
         enum STATUS
         datetime DATA_AGENDADA
+    }
+    ADMIN_SOLICITACOES_VOUCHER {
+        bigint ID PK
+        bigint MENTORADO_ID FK
+        bigint DECIDIDO_POR_ID FK
+        varchar STATUS
+        datetime SOLICITADO_EM
+        datetime DECIDIDO_EM
     }
     ADMIN_SESSOES {
         bigint ID PK
@@ -231,7 +239,7 @@ erDiagram
     }
 ```
 
-Tabela independente: **`ADMIN_EVENTOS_PROCESSADOS`** (controle de idempotência de eventos).
+Tabelas auxiliares: **`ADMIN_SOLICITACOES_VOUCHER`** (histórico de autorização para mentoria) e **`ADMIN_EVENTOS_PROCESSADOS`** (controle de idempotência de eventos). `ADMIN_VOUCHERS` guarda códigos promocionais usados pelo CRUD.
 
 ### Enums (`utils`)
 
@@ -322,45 +330,40 @@ Aprova um mentor pendente (muda o status para `APROVADO`).
 ### Pré-requisitos
 
 - Java 21
-- MySQL 8 rodando em `localhost:3306` (pode ser via Docker)
+- Docker com Docker Compose
 
-### 1. Subir o MySQL (exemplo com Docker)
-
-```bash
-docker run -d --name uberhub-mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=<sua_senha> mysql:8
-```
-
-### 2. Criar o banco e carregar os dados
-
-O arquivo [`dump.sql`](dump.sql) cria o banco `ADMIN_DB`, as tabelas e insere dados de exemplo:
+### Execução recomendada com Docker Compose
 
 ```bash
-docker exec -i uberhub-mysql mysql -uroot -p<sua_senha> < dump.sql
+cp .env.example .env
+docker compose up -d --build
 ```
 
-### 3. Configurar a conexão
+O Compose sobe a API em `http://localhost:8085` e o MySQL em `localhost:3307`. O [dump.sql](dump.sql) cria as tabelas e carrega dados de demonstração na primeira inicialização do volume.
 
-Em [`src/main/resources/application.properties`](src/main/resources/application.properties), preencha a senha do banco:
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/ADMIN_DB
-spring.datasource.username=root
-spring.datasource.password=<sua_senha>
-```
-
-O Hibernate está com `ddl-auto=update` (ajusta o schema automaticamente) e `show-sql=true` (mostra as queries no console).
-
-### 4. Rodar a aplicação
+Para ver os logs e parar os serviços:
 
 ```bash
-# Linux / macOS / Git Bash
+docker compose logs -f admin-service
+docker compose down
+```
+
+Se já existe um volume criado com o dump antigo, aplique uma única vez a migração que preserva a solicitação de autorização existente e cria os códigos promocionais:
+
+```bash
+docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" ADMIN_DB' < db/migrations/2026-12-07-separate-voucher-tables.sql
+docker compose up -d --build admin-service
+```
+
+O Hibernate está com `ddl-auto=none`; mudanças no schema devem ser aplicadas no dump ou por migração. Para iniciar um banco vazio, o dump é executado automaticamente apenas quando o volume MySQL ainda não contém dados.
+
+### Execução local sem Docker
+
+```bash
 ./mvnw spring-boot:run
-
-# Windows (PowerShell / CMD)
-mvnw.cmd spring-boot:run
 ```
 
-A API ficará disponível em `http://localhost:8085`.
+Com a configuração padrão, a aplicação local usa o MySQL publicado pelo Compose em `localhost:3307`.
 
 ---
 
@@ -373,6 +376,7 @@ A API ficará disponível em `http://localhost:8085`.
 | Teste | O que verifica |
 |---|---|
 | `AdminServiceApplicationTests` | Se o contexto do Spring sobe (precisa do banco disponível). |
+| `AdminVoucherDTOTest` | Validação do formato `XXXX-XXXX-XXXX` dos códigos de voucher. |
 | `DashboardServiceTest` | Teste unitário com Mockito: cada contagem do `DashboardRepository` vai para o campo correto do `MetricasDashboardDTO`, e `geradoEm` é preenchido. Usa o mapper real gerado pelo MapStruct. |
 
 ---
@@ -395,12 +399,8 @@ Linha do tempo resumida a partir do histórico de commits:
 ## Pendências e pontos de atenção
 
 - [ ] **`mentoriasRealizadasNoMes`** está fixo em `5` no `DashboardService` — falta definir qual data caracteriza uma mentoria "realizada no mês" e criar a consulta.
-- [ ] **Tags na listagem de mentores** — o `AdminMentorMapper` tem um `mapTags(Set<AdminTags>)`, mas a entidade expõe `mentorTags` (`List<AdminMentorTags>`), então o campo `tags` do DTO não é preenchido automaticamente. Falta um `@Mapping(target = "tags", source = "mentorTags")` com o método de conversão correspondente.
-- [ ] **Teste do dashboard pode não rodar no `mvn test`** — o arquivo se chama `DashboardServiceTeste.java`, mas o Maven Surefire, por padrão, só executa arquivos terminados em `Test`, `Tests` ou `TestCase`. Renomear para `DashboardServiceTest.java`.
-- [ ] **Tabela `ADMIN_VOUCHERS`** não está no `dump.sql` (hoje é criada pelo Hibernate via `ddl-auto=update`).
+- [ ] **Solicitações de autorização para mentoria** — `ADMIN_SOLICITACOES_VOUCHER` tem dados de demonstração, mas ainda não possui entidade, repository ou endpoints na aplicação.
 - [ ] **Tabelas sem entidade** — `ADMIN_FEEDBACKS_MENTORADO`, `ADMIN_FEEDBACKS_MENTOR` e `ANALYTICS_EVENTOS` existem no `dump.sql`, mas ainda não têm entidade/repository.
-- [ ] **`AdminNotificacoesDTO`** — o construtor de conversão recebe outro `AdminNotificacoesDTO` em vez da entidade `AdminNotificacoes`.
 - [ ] **Consumo de eventos** — os DTOs de evento e a tabela de idempotência existem, mas ainda não há listener/mensageria implementado.
-- [ ] **Endpoints ainda não criados** — CRUD de vouchers, tags, gestão de usuários (suspensão/bloqueio), reprovação de mentores, decisão de solicitações de troca e consulta de sessões/notificações.
 - [ ] **Segurança** — não há autenticação/autorização nos endpoints `/admin/**`, e o CORS está liberado para qualquer origem.
 - [ ] **Senha do banco** — mover para variável de ambiente (ex.: `spring.datasource.password=${DB_PASSWORD}`) em vez de deixá-la no `application.properties`.

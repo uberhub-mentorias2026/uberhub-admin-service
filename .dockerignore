@@ -1,7 +1,8 @@
-target/
-.git/
-.vscode/
-.idea/
-*.md
-dump.sql
-docker-compose.yml
+.git
+.github
+.idea
+.vscode
+target
+*.log
+.env
+.env.*

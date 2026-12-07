@@ -23,7 +23,9 @@ public class AdminVoucher {
     private Long id;
 
     @Column(name = "CODIGO", nullable = false, unique = true, length = 14)
-    @Size(min= 14, max= 14, message = "Deve seguir o padrão: XXX-XXXX-XXXX inclusive os hifens")
+    @Size(min = 14, max = 14, message = "O código deve seguir o padrão XXXX-XXXX-XXXX.")
+    @Pattern(regexp = "[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}",
+            message = "O código deve seguir o padrão XXXX-XXXX-XXXX.")
     @NotBlank
     private String codigo;
 

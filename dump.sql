@@ -65,9 +65,8 @@
         )
     ) ENGINE=INNODB COMMENT='Projeção local de usuários do Auth service';
 
-    -- Histórico de solicitações e decisões administrativas de autorização para mentoria.
-    -- Não representa créditos, saldo ou consumo de vouchers.
-    CREATE TABLE IF NOT EXISTS ADMIN_VOUCHERS (
+    -- Solicitações de autorização para mentoria; não são códigos promocionais.
+    CREATE TABLE IF NOT EXISTS ADMIN_SOLICITACOES_VOUCHER (
         ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
         MENTORADO_ID BIGINT UNSIGNED NOT NULL,
         STATUS VARCHAR(15) NOT NULL DEFAULT 'PENDENTE',
@@ -78,27 +77,22 @@
         CRIADO_EM DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
         ATUALIZADO_EM DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
         PRIMARY KEY (ID),
-        KEY IX_ADMIN_VOUCHERS_MENTORADO_DATA (MENTORADO_ID, SOLICITADO_EM),
-        KEY IX_ADMIN_VOUCHERS_STATUS_DATA (STATUS, SOLICITADO_EM),
-        KEY IX_ADMIN_VOUCHERS_DECISOR (DECIDIDO_POR_ID),
-        CONSTRAINT FK_ADMIN_VOUCHERS_MENTORADO
+        KEY IX_ADMIN_SOLIC_VOUCHER_MENTORADO_DATA (MENTORADO_ID, SOLICITADO_EM),
+        KEY IX_ADMIN_SOLIC_VOUCHER_STATUS_DATA (STATUS, SOLICITADO_EM),
+        KEY IX_ADMIN_SOLIC_VOUCHER_DECISOR (DECIDIDO_POR_ID),
+        CONSTRAINT FK_ADMIN_SOLIC_VOUCHER_MENTORADO
             FOREIGN KEY (MENTORADO_ID)
             REFERENCES ADMIN_USUARIOS(ID)
             ON UPDATE CASCADE
             ON DELETE RESTRICT,
-        -- CONSTRAINT FK_ADMIN_VOUCHERS_DECISOR
-        --     FOREIGN KEY (DECIDIDO_POR_ID)
-        --     REFERENCES ADMIN_USUARIOS(ID)
-        --     ON UPDATE CASCADE
-        --     ON DELETE RESTRICT,
-        CONSTRAINT FK_ADMIN_VOUCHERS_DECISOR
+        CONSTRAINT FK_ADMIN_SOLIC_VOUCHER_DECISOR
             FOREIGN KEY (DECIDIDO_POR_ID)
             REFERENCES ADMIN_USUARIOS(ID)
             ON UPDATE RESTRICT
             ON DELETE RESTRICT,
-        CONSTRAINT CK_ADMIN_VOUCHERS_STATUS
+        CONSTRAINT CK_ADMIN_SOLIC_VOUCHER_STATUS
             CHECK (STATUS IN ('PENDENTE','APROVADO','REPROVADO','REVOGADO')),
-        CONSTRAINT CK_ADMIN_VOUCHERS_DECISAO
+        CONSTRAINT CK_ADMIN_SOLIC_VOUCHER_DECISAO
             CHECK (
                 (STATUS = 'PENDENTE' AND DECIDIDO_EM IS NULL)
                 OR
@@ -106,7 +100,24 @@
                     AND DECIDIDO_EM IS NOT NULL
                     AND DECIDIDO_POR_ID IS NOT NULL)
             )
-    ) ENGINE=INNODB COMMENT='Histórico de solicitações e decisões administrativas de autorização para mentoria';
+    ) ENGINE=INNODB COMMENT='Solicitações de autorização administrativa para mentoria';
+
+    -- Códigos promocionais consumidos pelo CRUD de vouchers da aplicação.
+    CREATE TABLE IF NOT EXISTS ADMIN_VOUCHERS (
+        ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        CODIGO VARCHAR(14) NOT NULL,
+        STATUS VARCHAR(15) NOT NULL DEFAULT 'ATIVO',
+        DATA_EXPIRACAO DATETIME(3) NULL,
+        CRIADO_EM DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+        ATUALIZADO_EM DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+        PRIMARY KEY (ID),
+        UNIQUE KEY UQ_ADMIN_VOUCHERS_CODIGO (CODIGO),
+        KEY IX_ADMIN_VOUCHERS_STATUS_EXPIRACAO (STATUS, DATA_EXPIRACAO),
+        CONSTRAINT CK_ADMIN_VOUCHER_CODIGO_FORMATO
+            CHECK (CODIGO REGEXP '^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$'),
+        CONSTRAINT CK_ADMIN_VOUCHER_STATUS
+            CHECK (STATUS IN ('ATIVO','RESGATADO','EXPIRADO','CANCELADO'))
+    ) ENGINE=INNODB COMMENT='Códigos promocionais de vouchers';
 
 
 
@@ -360,12 +371,13 @@
 
 
 
-    -- Validações básicas pós-criação: as 13 tabelas devem existir e respeitar os nomes esperados.
+    -- Validações básicas pós-criação: as 14 tabelas devem existir e respeitar os nomes esperados.
     SELECT TABLE_NAME
     FROM INFORMATION_SCHEMA.TABLES
     WHERE TABLE_SCHEMA = DATABASE()
-        AND TABLE_NAME IN (
-            'admin_usuarios','admin_mentores','admin_tags','admin_mentor_tags',
+        AND LOWER(TABLE_NAME) IN (
+            'admin_usuarios','admin_solicitacoes_voucher','admin_vouchers',
+            'admin_mentores','admin_tags','admin_mentor_tags',
             'admin_mentorias',
             'admin_solicitacoes_troca','admin_sessoes','admin_feedbacks_mentorado',
             'admin_feedbacks_mentor','admin_notificacoes','analytics_eventos',
@@ -376,8 +388,9 @@
     SELECT COUNT(*) AS TOTAL_TABELAS_ESPERADAS
     FROM INFORMATION_SCHEMA.TABLES
     WHERE TABLE_SCHEMA = DATABASE()
-        AND TABLE_NAME IN (
-            'admin_usuarios','admin_mentores','admin_tags','admin_mentor_tags',
+        AND LOWER(TABLE_NAME) IN (
+            'admin_usuarios','admin_solicitacoes_voucher','admin_vouchers',
+            'admin_mentores','admin_tags','admin_mentor_tags',
             'admin_mentorias',
             'admin_solicitacoes_troca','admin_sessoes','admin_feedbacks_mentorado',
             'admin_feedbacks_mentor','admin_notificacoes','analytics_eventos',
@@ -391,7 +404,7 @@ INSERT INTO ADMIN_USUARIOS (USUARIO_UUID, NOME, EMAIL, PERFIL, STATUS_ACESSO) VA
 ('a1b2c3d4-e5f6-4a11-8c7d-9e0f1a2b3c4d', 'Maria Mentorada', 'maria.dev@empresa.com', 'MENTORADO', 'ATIVO');
 
 -- Solicitação e aprovação administrativa da Maria.
-INSERT INTO ADMIN_VOUCHERS (
+INSERT INTO ADMIN_SOLICITACOES_VOUCHER (
     MENTORADO_ID,
     STATUS,
     SOLICITADO_EM,
@@ -414,15 +427,20 @@ WHERE MENTORADO.EMAIL = 'maria.dev@empresa.com'
   AND ADMIN.PERFIL = 'ADMIN';
 
 UPDATE ADMIN_USUARIOS AS MENTORADO
-JOIN ADMIN_VOUCHERS AS VOUCHER
-    ON VOUCHER.MENTORADO_ID = MENTORADO.ID
+JOIN ADMIN_SOLICITACOES_VOUCHER AS SOLICITACAO
+    ON SOLICITACAO.MENTORADO_ID = MENTORADO.ID
 SET
     MENTORADO.APROVADO_PARA_MENTORIA = TRUE,
-    MENTORADO.DATA_APROVACAO = VOUCHER.DECIDIDO_EM,
-    MENTORADO.APROVADO_POR_ID = VOUCHER.DECIDIDO_POR_ID
+    MENTORADO.DATA_APROVACAO = SOLICITACAO.DECIDIDO_EM,
+    MENTORADO.APROVADO_POR_ID = SOLICITACAO.DECIDIDO_POR_ID
 WHERE MENTORADO.EMAIL = 'maria.dev@empresa.com'
   AND MENTORADO.PERFIL = 'MENTORADO'
-  AND VOUCHER.STATUS = 'APROVADO';
+  AND SOLICITACAO.STATUS = 'APROVADO';
+
+-- Códigos promocionais de demonstração.
+INSERT INTO ADMIN_VOUCHERS (CODIGO, STATUS, DATA_EXPIRACAO) VALUES
+('DEMO-2026-0001', 'ATIVO', '2027-12-31 23:59:59.000'),
+('MOCK-2026-0002', 'EXPIRADO', '2026-01-01 00:00:00.000');
 
 -- 2. Perfil do Mentor (Vinculado ao ID 2 gerado acima)
 INSERT INTO ADMIN_MENTORES (MENTOR_UUID, USUARIO_ID, BIOGRAFIA, STATUS_APROVACAO, VALOR_HORA) VALUES
