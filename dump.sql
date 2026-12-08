@@ -3,10 +3,10 @@
     -- UUIDs externos são CHAR(36) e não possuem FKs entre serviços
     -- Todos os IDs internos são BIGINT UNSIGNED AUTO_INCREMENT
 
-    CREATE DATABASE IF NOT EXISTS ADMIN_DB
+    CREATE DATABASE IF NOT EXISTS SUPER_ADMIN
         CHARACTER SET UTF8MB4
         COLLATE UTF8MB4_0900_AI_CI;
-    USE ADMIN_DB;
+    USE SUPER_ADMIN;
 
 
 
