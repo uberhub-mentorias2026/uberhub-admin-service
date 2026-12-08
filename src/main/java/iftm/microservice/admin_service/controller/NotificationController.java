@@ -41,5 +41,7 @@ public class NotificationController {
     public ResponseEntity<List<AdminNotificacoesDTO>> listarTodas() {
         return ResponseEntity.ok(service.listarTodas());
     }
+
+    
     
 }

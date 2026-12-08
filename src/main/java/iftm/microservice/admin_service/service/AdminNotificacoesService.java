@@ -26,18 +26,24 @@ public class AdminNotificacoesService {
 
     @Transactional
     public AdminNotificacoesDTO processarEDisparar(NotificacaoEventoDTO evento) {
-        String uuid = (evento.getEventoUuid() != null && !evento.getEventoUuid().isBlank())
-                ? evento.getEventoUuid()
-                : UUID.randomUUID().toString();
-
-      
-        var existente = repository.findByNotificacaoUuid(uuid);
-        if (existente.isPresent()) {
-            return new AdminNotificacoesDTO(existente.get());
+        // Evita duplicidade caso o mesmo evento + mesmo tipo de notificação já tenha sido processado
+        if (evento.getEventoUuid() != null && !evento.getEventoUuid().isBlank()) {
+            boolean jaProcessado = repository.existsByEventoUuidAndTipoNotificacao(
+                    evento.getEventoUuid(), evento.getTipoNotificacao()
+            );
+            if (jaProcessado) {
+                log.info("Evento {} com tipo {} já foi processado anteriormente. Ignorando duplicidade.",
+                        evento.getEventoUuid(), evento.getTipoNotificacao());
+                return null;
+            }
         }
+
+        String uuid = UUID.randomUUID().toString();
 
         AdminNotificacoes notificacao = new AdminNotificacoes();
         notificacao.setNotificacaoUuid(uuid);
+        notificacao.setEventoUuid(evento.getEventoUuid());
+        notificacao.setDataHoraEvento(evento.getDataHora());
         notificacao.setTipoNotificacao(evento.getTipoNotificacao());
         notificacao.setUsuarioDestinoUuid(evento.getUsuarioDestinoUuid());
         notificacao.setStatus("PENDENTE");

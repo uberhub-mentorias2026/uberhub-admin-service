@@ -48,6 +48,12 @@ public class AdminNotificacoes {
     @Column(name = "ATUALIZADO_EM", nullable = false)
     private LocalDateTime atualizadoEm;
 
+    @Column(name = "EVENTO_UUID", length = 36)
+    private String eventoUuid;
+
+    @Column(name = "DATA_HORA_EVENTO")
+    private LocalDateTime dataHoraEvento;
+
     @PrePersist
     protected void onCreate() {
         LocalDateTime now = LocalDateTime.now();
