@@ -1,7 +1,7 @@
 package iftm.microservice.admin_service.controller;
 
-import iftm.microservice.admin_service.dto.AdminEventoProcessadoRequestDTO;
-import iftm.microservice.admin_service.dto.AdminEventoProcessadoResponseDTO;
+import iftm.microservice.admin_service.dto.AnalyticsEventoRequestDTO;
+import iftm.microservice.admin_service.dto.AnalyticsEventoResponseDTO;
 import iftm.microservice.admin_service.service.AnalyticsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,16 +16,14 @@ public class AnalyticsController {
 
     private final AnalyticsService analyticsService;
 
-    /**
-     * Registra um evento de negócio (uso interno entre microsserviços).
-     * 201 = evento novo gravado | 200 = UUID já recebido antes (nada foi duplicado).
-     */
+    /** 201 = evento novo | 200 = UUID já recebido antes (não duplica). */
     @PostMapping("/record-event")
-    public ResponseEntity<AdminEventoProcessadoResponseDTO> registrarEvento(
-            @RequestBody @Valid AdminEventoProcessadoRequestDTO dto) {
+    public ResponseEntity<AnalyticsEventoResponseDTO> registrarEvento(
+            @RequestBody @Valid AnalyticsEventoRequestDTO dto) {
 
         AnalyticsService.Resultado r = analyticsService.registrarEvento(dto);
-        HttpStatus status = r.criado() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(status).body(r.evento());
+        return ResponseEntity
+                .status(r.criado() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(r.evento());
     }
 }
