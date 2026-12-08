@@ -32,3 +32,6 @@ build/
 ### VS Code ###
 .vscode/
 serviceAccountKey.json
+
+.env
+.env.exmple
