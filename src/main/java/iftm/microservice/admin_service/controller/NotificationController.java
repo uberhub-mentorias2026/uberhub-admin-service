@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 
 @RestController 
-@RequestMapping("/api/v1/notificacoes")
+@RequestMapping("/notificacoes")
 @RequiredArgsConstructor 
 public class NotificationController {
 

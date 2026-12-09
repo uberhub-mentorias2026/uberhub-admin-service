@@ -28,6 +28,7 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: 8085
+      SERVER_SERVLET_CONTEXT_PATH: /api/v1
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
