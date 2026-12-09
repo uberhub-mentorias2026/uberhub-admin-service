@@ -29,6 +29,7 @@ class DashboardServiceTest {
         // Arrange: um número diferente para cada contagem
         when(repository.contarNovosCadastros(any(LocalDateTime.class))).thenReturn(11L);
         when(repository.contarMentoriasPendentes()).thenReturn(22L);
+        when(repository.contarMentoriasRealizadasNoMes(any(LocalDateTime.class), any(LocalDateTime.class))).thenReturn(33L);
         when(repository.contarMentoresPendentes()).thenReturn(44L);
         when(repository.contarVouchersAtivos(any(LocalDateTime.class))).thenReturn(55L);
         when(repository.calcularTaxaConclusao()).thenReturn(80.5);
@@ -44,7 +45,7 @@ class DashboardServiceTest {
         // Assert: cada número tem que estar no seu campo
         assertThat(resultado.getNovosCadastros()).isEqualTo(11);
         assertThat(resultado.getMentoriasPendentes()).isEqualTo(22);
-        assertThat(resultado.getMentoriasRealizadasNoMes()).isEqualTo(5); // valor fixo provisório do service
+        assertThat(resultado.getMentoriasRealizadasNoMes()).isEqualTo(33);
         assertThat(resultado.getMentoresPendentes()).isEqualTo(44);
         assertThat(resultado.getVouchersAtivos()).isEqualTo(55);
         assertThat(resultado.getTaxaConclusao()).isEqualTo(80.5);

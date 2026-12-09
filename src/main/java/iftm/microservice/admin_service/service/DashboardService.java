@@ -21,8 +21,8 @@ public class DashboardService {
 
     long novosCadastros = repository.contarNovosCadastros(desde);
     long mentoriasPendentes = repository.contarMentoriasPendentes();
-    //falta decidir qual data define a mentoria realizada no mês
-    long mentoriasRealizadasNoMes = 5;
+    LocalDateTime inicioMes = agora.toLocalDate().withDayOfMonth(1).atStartOfDay();
+    long mentoriasRealizadasNoMes = repository.contarMentoriasRealizadasNoMes(inicioMes, agora);
     long mentoresPendentes = repository.contarMentoresPendentes();
     long vouchersAtivos = repository.contarVouchersAtivos(agora);
 

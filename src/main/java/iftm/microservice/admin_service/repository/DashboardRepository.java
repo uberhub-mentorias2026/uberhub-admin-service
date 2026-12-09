@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import iftm.microservice.admin_service.utils.MentoriaStatus;
 import iftm.microservice.admin_service.utils.StatusAprovacao;
+import iftm.microservice.admin_service.utils.StatusSessao;
 import iftm.microservice.admin_service.utils.StatusVoucher;
 import jakarta.persistence.EntityManager;
 import lombok.AllArgsConstructor;
@@ -54,6 +55,20 @@ public class DashboardRepository {
             WHERE u.criadoEm >= :desde
             """,Long.class)
             .setParameter("desde", desde)
+            .getSingleResult();
+    }
+
+    /** Sessões concluídas (DATA_CONCLUSAO) entre o início do mês e agora. */
+    public long contarMentoriasRealizadasNoMes(LocalDateTime inicioMes, LocalDateTime agora) {
+        return entityManager.createQuery("""
+            SELECT COUNT(s) FROM AdminSessoes s
+            WHERE s.status = :status
+              AND s.dataConclusao >= :inicio
+              AND s.dataConclusao <= :agora
+            """, Long.class)
+            .setParameter("status", StatusSessao.CONCLUIDA)
+            .setParameter("inicio", inicioMes)
+            .setParameter("agora", agora)
             .getSingleResult();
     }
 
