@@ -32,7 +32,11 @@ public class DashboardService {
         mentoriasPendentes,
         mentoriasRealizadasNoMes,
         mentoresPendentes,
-        vouchersAtivos);
+        vouchersAtivos,
+        repository.calcularTaxaConclusao(),
+        repository.calcularNpsMentores(),
+        repository.calcularTempoMedioMatchHoras(),
+        repository.calcularTaxaNoShow());
 }
 
 

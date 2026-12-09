@@ -31,6 +31,10 @@ class DashboardServiceTest {
         when(repository.contarMentoriasPendentes()).thenReturn(22L);
         when(repository.contarMentoresPendentes()).thenReturn(44L);
         when(repository.contarVouchersAtivos(any(LocalDateTime.class))).thenReturn(55L);
+        when(repository.calcularTaxaConclusao()).thenReturn(80.5);
+        when(repository.calcularNpsMentores()).thenReturn(42.0);
+        when(repository.calcularTempoMedioMatchHoras()).thenReturn(12.3);
+        when(repository.calcularTaxaNoShow()).thenReturn(7.1);
 
         DashboardService service = new DashboardService(repository, mapper);
 
@@ -43,6 +47,10 @@ class DashboardServiceTest {
         assertThat(resultado.getMentoriasRealizadasNoMes()).isEqualTo(5); // valor fixo provisório do service
         assertThat(resultado.getMentoresPendentes()).isEqualTo(44);
         assertThat(resultado.getVouchersAtivos()).isEqualTo(55);
+        assertThat(resultado.getTaxaConclusao()).isEqualTo(80.5);
+        assertThat(resultado.getNpsMentores()).isEqualTo(42.0);
+        assertThat(resultado.getTempoMedioMatchHoras()).isEqualTo(12.3);
+        assertThat(resultado.getTaxaNoShow()).isEqualTo(7.1);
         assertThat(resultado.getGeradoEm()).isNotNull();
     }
 }

@@ -17,5 +17,11 @@ public class MetricasDashboardDTO {
     private long mentoriasRealizadasNoMes;
     private long mentoresPendentes;
     private long vouchersAtivos;
+
+    // Analytics (null quando ainda não há dados)
+    private Double taxaConclusao;          // %
+    private Double npsMentores;            // -100 a 100
+    private Double tempoMedioMatchHoras;   // horas
+    private Double taxaNoShow;             // %
     private Instant geradoEm;
 }

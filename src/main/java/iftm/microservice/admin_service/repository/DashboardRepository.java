@@ -57,5 +57,51 @@ public class DashboardRepository {
             .getSingleResult();
     }
 
+    // ---------- Analytics ----------
+
+    /** % de mentorias CONCLUIDA entre as já encerradas. Null se nenhuma encerrou. */
+    public Double calcularTaxaConclusao() {
+        return toDouble(entityManager.createNativeQuery("""
+            SELECT 100.0 * SUM(STATUS = 'CONCLUIDA') / NULLIF(COUNT(*), 0)
+            FROM ADMIN_MENTORIAS
+            WHERE STATUS IN ('CONCLUIDA','EXPIRADA','CANCELADA','NO_SHOW')
+            """).getSingleResult());
+    }
+
+    /** NPS (-100 a 100): % notas 9-10 menos % notas 0-6. Null se não há feedback. */
+    public Double calcularNpsMentores() {
+        return toDouble(entityManager.createNativeQuery("""
+            SELECT 100.0 * (SUM(NOTA >= 9) - SUM(NOTA <= 6)) / NULLIF(COUNT(*), 0)
+            FROM ADMIN_FEEDBACKS_MENTORADO
+            """).getSingleResult());
+    }
+
+    /**
+     * Horas médias entre a solicitação e o agendamento.
+     * Aproximação: não existe coluna com a data do match, então usamos DATA_AGENDADA.
+     */
+    public Double calcularTempoMedioMatchHoras() {
+        return toDouble(entityManager.createNativeQuery("""
+            SELECT AVG(TIMESTAMPDIFF(MINUTE, DATA_CRIACAO_ORIGEM, DATA_AGENDADA)) / 60.0
+            FROM ADMIN_MENTORIAS
+            WHERE DATA_AGENDADA IS NOT NULL
+            """).getSingleResult());
+    }
+
+    /** % de sessões NO_SHOW entre as que já aconteceram (CONCLUIDA ou NO_SHOW). */
+    public Double calcularTaxaNoShow() {
+        return toDouble(entityManager.createNativeQuery("""
+            SELECT 100.0 * SUM(STATUS = 'NO_SHOW') / NULLIF(COUNT(*), 0)
+            FROM ADMIN_SESSOES
+            WHERE STATUS IN ('CONCLUIDA','NO_SHOW')
+            """).getSingleResult());
+    }
+
+    private static Double toDouble(Object valor) {
+        if (valor == null) return null;
+        double d = ((Number) valor).doubleValue();
+        return Math.round(d * 10) / 10.0; // 1 casa decimal
+    }
+
 
 }

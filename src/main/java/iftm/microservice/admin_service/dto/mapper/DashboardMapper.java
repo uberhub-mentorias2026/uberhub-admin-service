@@ -14,5 +14,9 @@ public interface DashboardMapper {
                                long mentoriasPendentes,
                                long mentoriasRealizadasNoMes,
                                long mentoresPendentes,
-                               long vouchersAtivos);
+                               long vouchersAtivos,
+                               Double taxaConclusao,
+                               Double npsMentores,
+                               Double tempoMedioMatchHoras,
+                               Double taxaNoShow);
 }
