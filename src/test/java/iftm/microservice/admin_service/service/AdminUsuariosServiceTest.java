@@ -253,4 +253,43 @@ class AdminUsuariosServiceTest {
         assertStatusHttp(ex, HttpStatus.BAD_REQUEST);
         verify(usuariosRepository, never()).save(any());
     }
+
+    // ---------- reativarUsuario ----------
+
+    @Test
+    @DisplayName("Reativar usuário SUSPENSO muda para ATIVO e limpa o motivo")
+    void reativarComSucesso() {
+        AdminUsuarios usuario = maria(StatusAcesso.SUSPENSO);
+        usuario.setMotivoSuspensao("No-show repetido");
+        when(usuariosRepository.findById(3L)).thenReturn(Optional.of(usuario));
+        when(usuariosRepository.save(any(AdminUsuarios.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AdminUsuariosDTO resultado = service.reativarUsuario(3L);
+
+        assertThat(resultado.getStatusAcesso()).isEqualTo(StatusAcesso.ATIVO);
+        assertThat(resultado.getMotivoSuspensao()).isNull();
+        verify(usuariosRepository).save(usuario);
+    }
+
+    @Test
+    @DisplayName("Reativar usuário que não está SUSPENSO retorna 400")
+    void reativarNaoSuspenso() {
+        when(usuariosRepository.findById(3L)).thenReturn(Optional.of(maria(StatusAcesso.ATIVO)));
+
+        Throwable ex = catchThrowable(() -> service.reativarUsuario(3L));
+
+        assertStatusHttp(ex, HttpStatus.BAD_REQUEST);
+        verify(usuariosRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Reativar usuário inexistente retorna 404")
+    void reativarUsuarioInexistente() {
+        when(usuariosRepository.findById(99L)).thenReturn(Optional.empty());
+
+        Throwable ex = catchThrowable(() -> service.reativarUsuario(99L));
+
+        assertStatusHttp(ex, HttpStatus.NOT_FOUND);
+        verify(usuariosRepository, never()).save(any());
+    }
 }

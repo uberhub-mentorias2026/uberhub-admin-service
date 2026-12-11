@@ -62,4 +62,24 @@ public class AdminUsuariosService {
         // TODO: avisar o Auth service para bloquear o login de fato
         return usuariosMapper.toDto(salvo);
     }
+
+    /** SUSPENSO → ATIVO */
+    @Transactional
+    public AdminUsuariosDTO reativarUsuario(Long id) {
+        AdminUsuarios usuario = usuariosRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Usuário não encontrado com ID: " + id));
+
+        if (usuario.getStatusAcesso() != StatusAcesso.SUSPENSO) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Apenas usuários com status SUSPENSO podem ser reativados.");
+        }
+
+        usuario.setStatusAcesso(StatusAcesso.ATIVO);
+        usuario.setMotivoSuspensao(null);
+        AdminUsuarios salvo = usuariosRepository.save(usuario);
+
+        // TODO: avisar o Auth service para liberar o login de fato
+        return usuariosMapper.toDto(salvo);
+    }
 }

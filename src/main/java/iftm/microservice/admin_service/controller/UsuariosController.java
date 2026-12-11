@@ -40,4 +40,10 @@ public class UsuariosController {
         String motivo = request == null ? null : request.getMotivo();
         return ResponseEntity.ok(usuariosService.suspenderUsuario(id, motivo));
     }
+
+    /** POST /admin/users/{id}/reactivate — Reativar usuário suspenso */
+    @PostMapping("/{id}/reactivate")
+    public ResponseEntity<AdminUsuariosDTO> reativarUsuario(@PathVariable Long id) {
+        return ResponseEntity.ok(usuariosService.reativarUsuario(id));
+    }
 }
